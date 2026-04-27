@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Login</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { background: linear-gradient(135deg, #006633 0%, #009954 50%, #F5A623 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { width: 100%; max-width: 420px; border-radius: 16px; }
+    .login-header { background: #006633; border-radius: 16px 16px 0 0; padding: 28px; text-align: center; }
+    .login-header h4 { color: #F5A623; font-weight: 700; margin: 0; letter-spacing: 1px; }
+    .login-header p { color: rgba(255,255,255,0.8); font-size: 0.85rem; margin: 4px 0 0; }
+    .login-body { background: #fff; border-radius: 0 0 16px 16px; padding: 32px; }
+    .form-control:focus { border-color: #006633; box-shadow: 0 0 0 0.2rem rgba(0,102,51,0.15); }
+    .input-group-text { background: #f8f9fa; border-right: none; }
+    .input-group .form-control { border-left: none; }
+    .btn-login { background: #006633; color: #fff; width: 100%; padding: 10px; font-weight: 600; border: none; border-radius: 8px; }
+    .btn-login:hover { background: #004d26; color: #fff; }
+    .link-text { color: #006633; cursor: pointer; text-decoration: underline; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="login-card card shadow-lg">
+  <div class="login-header">
+    <h4><i class="bi bi-book-fill me-2"></i>SITTA</h4>
+    <p>Sistem Informasi Tiras &amp; Transaksi Bahan Ajar</p>
+    <p style="color:#F5A623;font-size:0.8rem;">Universitas Terbuka</p>
+  </div>
+  <div class="login-body">
+    <h5 class="mb-4 text-center fw-semibold text-secondary">Selamat Datang</h5>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Email</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-envelope-fill text-secondary"></i></span>
+        <input type="email" id="inputEmail" class="form-control" placeholder="Masukkan email Anda"/>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label small fw-semibold">Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-lock-fill text-secondary"></i></span>
+        <input type="password" id="inputPassword" class="form-control" placeholder="Masukkan password"/>
+        <button class="btn btn-outline-secondary" type="button" id="togglePwd" tabindex="-1">
+          <i class="bi bi-eye" id="eyeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-end mb-4">
+      <span class="link-text" onclick="showLupaPassword()">Lupa Password?</span>
+    </div>
+
+    <button class="btn-login mb-3" onclick="doLogin()">
+      <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+    </button>
+
+    <p class="text-center mb-0 small text-muted">
+      Belum punya akun?
+      <span class="link-text" onclick="showDaftar()">Daftar di sini</span>
+    </p>
+  </div>
+</div>
+
+<!-- Modal Lupa Password -->
+<div class="modal fade" id="modalLupaPassword" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#006633;color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-key-fill me-2"></i>Lupa Password</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Masukkan email Anda dan kami akan mengirimkan instruksi reset password.</p>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Terdaftar</label>
+          <input type="email" id="resetEmail" class="form-control" placeholder="email@ut.ac.id"/>
+        </div>
+        <div id="resetMsg" class="alert d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-ut" onclick="kirimReset()"><i class="bi bi-send me-1"></i>Kirim</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Daftar -->
+<div class="modal fade" id="modalDaftar" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#006633;color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-person-plus-fill me-2"></i>Daftar Akun Baru</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i>Pendaftaran akun memerlukan persetujuan dari Administrator SITTA.</div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nama Lengkap</label>
+          <input type="text" class="form-control" placeholder="Nama lengkap Anda"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email UT</label>
+          <input type="email" class="form-control" placeholder="nama@ut.ac.id"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Unit/UPBJJ</label>
+          <input type="text" class="form-control" placeholder="Contoh: UPBJJ Jakarta"/>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-ut" onclick="alert('Permintaan daftar terkirim! Administrator akan menghubungi Anda.')"><i class="bi bi-send me-1"></i>Kirim Permintaan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script>
+  // Toggle password visibility
+  document.getElementById('togglePwd').addEventListener('click', function() {
+    const pwd = document.getElementById('inputPassword');
+    const icon = document.getElementById('eyeIcon');
+    if (pwd.type === 'password') {
+      pwd.type = 'text';
+      icon.className = 'bi bi-eye-slash';
+    } else {
+      pwd.type = 'password';
+      icon.className = 'bi bi-eye';
+    }
+  });
+
+  function doLogin() {
+    const email = document.getElementById('inputEmail').value.trim();
+    const password = document.getElementById('inputPassword').value.trim();
+
+    if (!email || !password) {
+      showAlert('Harap isi email dan password terlebih dahulu.', 'warning');
+      return;
+    }
+
+    const user = dataPengguna.find(u => u.email === email && u.password === password);
+    if (user) {
+      sessionStorage.setItem('userLogin', JSON.stringify(user));
+      window.location.href = 'dashboard.html';
+    } else {
+      showAlert('Email/password yang Anda masukkan salah. Silakan coba lagi.', 'danger');
+    }
+  }
+
+  function showAlert(msg, type) {
+    const existing = document.getElementById('loginAlert');
+    if (existing) existing.remove();
+    const alertEl = document.createElement('div');
+    alertEl.id = 'loginAlert';
+    alertEl.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+    alertEl.innerHTML = `<i class="bi bi-exclamation-triangle me-2"></i>${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.querySelector('.login-body').appendChild(alertEl);
+  }
+
+  function showLupaPassword() {
+    document.getElementById('resetMsg').className = 'alert d-none';
+    new bootstrap.Modal(document.getElementById('modalLupaPassword')).show();
+  }
+
+  function showDaftar() {
+    new bootstrap.Modal(document.getElementById('modalDaftar')).show();
+  }
+
+  function kirimReset() {
+    const email = document.getElementById('resetEmail').value.trim();
+    const msgEl = document.getElementById('resetMsg');
+    if (!email) {
+      msgEl.className = 'alert alert-warning';
+      msgEl.textContent = 'Harap masukkan email Anda.';
+      return;
+    }
+    const user = dataPengguna.find(u => u.email === email);
+    if (user) {
+      msgEl.className = 'alert alert-success';
+      msgEl.innerHTML = '<i class="bi bi-check-circle me-1"></i>Instruksi reset password telah dikirim ke email Anda.';
+    } else {
+      msgEl.className = 'alert alert-danger';
+      msgEl.innerHTML = '<i class="bi bi-x-circle me-1"></i>Email tidak ditemukan dalam sistem.';
+    }
+  }
+
+  // Allow Enter key to login
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+</script>
+</body>
+</html>

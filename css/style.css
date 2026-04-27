@@ -1,0 +1,26 @@
+:root {
+  --ut-green: #006633;
+  --ut-gold: #F5A623;
+  --ut-light: #f8f9fa;
+}
+
+body { background-color: #f0f4f8; }
+
+.navbar-brand img { height: 36px; }
+
+.navbar { background-color: var(--ut-green) !important; }
+.navbar .nav-link, .navbar-brand { color: #fff !important; }
+.navbar .nav-link:hover { color: var(--ut-gold) !important; }
+.navbar .dropdown-menu .dropdown-item:hover { background: var(--ut-green); color: #fff; }
+
+.btn-ut { background-color: var(--ut-green); color: #fff; border: none; }
+.btn-ut:hover { background-color: #004d26; color: #fff; }
+
+.card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+.card-header { background-color: var(--ut-green); color: #fff; border-radius: 12px 12px 0 0 !important; }
+
+.badge-stok-ok { background: #d4edda; color: #155724; }
+.badge-stok-warn { background: #fff3cd; color: #856404; }
+.badge-stok-low { background: #f8d7da; color: #721c24; }
+
+footer { background-color: var(--ut-green); color: #fff; padding: 16px 0; margin-top: 40px; font-size: 0.85rem; }

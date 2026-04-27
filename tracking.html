@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Tracking Pengiriman</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:2px; background:#dee2e6; }
+    .timeline-item { position: relative; margin-bottom: 20px; }
+    .timeline-dot { width: 16px; height: 16px; border-radius: 50%; background: #006633; position: absolute; left: -28px; top: 4px; border: 2px solid #fff; box-shadow: 0 0 0 2px #006633; }
+    .timeline-dot.last { background: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
+    .timeline-time { font-size: 0.78rem; color: #6c757d; }
+    .result-card { border-left: 4px solid #006633; }
+    .status-badge-besar { font-size: 0.95rem; padding: 6px 16px; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#006633;">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-arrow-left me-1"></i>SITTA</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="stok.html"><i class="bi bi-boxes me-1"></i>Bahan Ajar</a></li>
+        <li class="nav-item"><a class="nav-link active" href="tracking.html"><i class="bi bi-geo-alt me-1"></i>Tracking</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4" style="max-width:700px;">
+  <h5 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill text-success me-2"></i>Tracking Pengiriman</h5>
+  <p class="text-muted small mb-4">Masukkan nomor Delivery Order untuk melacak status pengiriman.</p>
+
+  <!-- Search Card -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <label class="form-label fw-semibold">Nomor Delivery Order (DO)</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" id="inputDO" class="form-control" placeholder="Contoh: 2023001234" />
+        <button class="btn btn-ut" onclick="cariTracking()"><i class="bi bi-search me-1"></i>Cari</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="hasilTracking" class="d-none">
+
+    <!-- Summary Card -->
+    <div class="card shadow-sm result-card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="fw-bold fs-5" id="rNama"></div>
+            <div class="text-muted small">No. DO: <span id="rNoDO" class="fw-semibold text-dark"></span></div>
+          </div>
+          <span id="rStatusBadge" class="badge status-badge-besar"></span>
+        </div>
+        <hr/>
+        <div class="row g-2 small">
+          <div class="col-6">
+            <div class="text-muted">Ekspedisi</div>
+            <div class="fw-semibold" id="rEkspedisi"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted">Tanggal Kirim</div>
+            <div class="fw-semibold" id="rTanggal"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted">Jenis Paket</div>
+            <div class="fw-semibold" id="rPaket"></div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted">Total Pembayaran</div>
+            <div class="fw-semibold text-success" id="rTotal"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="fw-semibold mb-2 small">Progress Pengiriman</div>
+        <div class="progress mb-1" style="height:20px;">
+          <div class="progress-bar" id="rProgressBar" role="progressbar" style="transition:width 0.5s;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted">
+          <span>Penerimaan</span><span>Dalam Perjalanan</span><span>Terkirim</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card shadow-sm">
+      <div class="card-header"><i class="bi bi-list-ul me-2"></i>Perjalanan Paket</div>
+      <div class="card-body">
+        <div class="timeline" id="rTimeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notFound" class="alert alert-danger d-none mt-3">
+    <i class="bi bi-x-circle me-2"></i>Nomor DO <strong id="nfNoDO"></strong> tidak ditemukan. Periksa kembali nomor DO Anda.
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script>
+  function isiDO(no) {
+    document.getElementById('inputDO').value = no;
+    cariTracking();
+  }
+
+  function cariTracking() {
+    const noDO = document.getElementById('inputDO').value.trim();
+    const hasilEl = document.getElementById('hasilTracking');
+    const notFound = document.getElementById('notFound');
+
+    hasilEl.classList.add('d-none');
+    notFound.classList.add('d-none');
+
+    if (!noDO) {
+      alert('Harap masukkan nomor DO terlebih dahulu.');
+      return;
+    }
+
+    const data = dataTracking[noDO];
+    if (!data) {
+      document.getElementById('nfNoDO').textContent = noDO;
+      notFound.classList.remove('d-none');
+      return;
+    }
+
+    // Fill data
+    document.getElementById('rNama').textContent = data.nama;
+    document.getElementById('rNoDO').textContent = data.nomorDO;
+    document.getElementById('rEkspedisi').textContent = data.ekspedisi;
+    document.getElementById('rTanggal').textContent = data.tanggalKirim;
+    document.getElementById('rPaket').textContent = data.paket;
+    document.getElementById('rTotal').textContent = data.total;
+
+    // Status badge
+    const badge = document.getElementById('rStatusBadge');
+    if (data.status === 'Terkirim') {
+      badge.className = 'badge status-badge-besar bg-success';
+      badge.innerHTML = '<i class="bi bi-check-circle me-1"></i>Terkirim';
+    } else {
+      badge.className = 'badge status-badge-besar bg-warning text-dark';
+      badge.innerHTML = '<i class="bi bi-truck me-1"></i>' + data.status;
+    }
+
+    // Progress bar
+    const pct = data.status === 'Terkirim' ? 100 : Math.round((data.perjalanan.length / 6) * 80);
+    const bar = document.getElementById('rProgressBar');
+    bar.style.width = pct + '%';
+    bar.textContent = pct + '%';
+    bar.className = 'progress-bar ' + (data.status === 'Terkirim' ? 'bg-success' : 'bg-warning');
+
+    // Timeline
+    const timeline = document.getElementById('rTimeline');
+    timeline.innerHTML = data.perjalanan.map((p, i) => {
+      const isLast = i === data.perjalanan.length - 1;
+      return `<div class="timeline-item">
+        <div class="timeline-dot${isLast ? ' last' : ''}"></div>
+        <div class="timeline-time">${p.waktu}</div>
+        <div class="small">${p.keterangan}</div>
+      </div>`;
+    }).join('');
+
+    hasilEl.classList.remove('d-none');
+  }
+
+  document.getElementById('inputDO').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') cariTracking();
+  });
+</script>
+</body>
+</html>

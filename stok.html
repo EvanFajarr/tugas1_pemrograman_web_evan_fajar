@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Informasi Stok Bahan Ajar</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .stok-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .stok-ok   { background:#d4edda; color:#155724; }
+    .stok-warn { background:#fff3cd; color:#856404; }
+    .stok-low  { background:#f8d7da; color:#721c24; }
+    tr { vertical-align: middle; }
+    .table-hover tbody tr:hover { background: #f0f9f4; }
+    .highlight-new { animation: fadeIn 0.6s ease; }
+    @keyframes fadeIn { from { background:#d4edda; } to { background:transparent; } }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#006633;">
+  <div class="container-fluid container-lg">
+    <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-arrow-left me-1"></i>SITTA</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active" href="stok.html"><i class="bi bi-boxes me-1"></i>Bahan Ajar</a></li>
+        <li class="nav-item"><a class="nav-link" href="tracking.html"><i class="bi bi-geo-alt me-1"></i>Tracking</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container-lg py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold mb-0"><i class="bi bi-boxes text-success me-2"></i>Informasi Stok Bahan Ajar</h5>
+      <small class="text-muted">Data stok bahan ajar per lokasi</small>
+    </div>
+    <button class="btn btn-ut" onclick="showModalTambah()">
+      <i class="bi bi-plus-circle me-1"></i>Tambah Stok
+    </button>
+  </div>
+
+  <!-- Filter & Search -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Cari nama barang / kode..." oninput="filterTabel()"/>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select form-select-sm" id="filterJenis" onchange="filterTabel()">
+            <option value="">Semua Jenis</option>
+            <option value="BMP">BMP</option>
+            <option value="Suplemen">Suplemen</option>
+          </select>
+        </div>
+        <div class="col-md-4 text-end">
+          <span class="small text-muted">Total: <strong id="totalItems">0</strong> item | Stok: <strong id="totalStok">0</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="tabelStok">
+          <thead>
+            <tr style="background:#006633;color:#fff;">
+              <th class="ps-3">No</th>
+              <th>Kode Lokasi</th>
+              <th>Kode Barang</th>
+              <th>Nama Barang</th>
+              <th>Jenis</th>
+              <th>Edisi</th>
+              <th class="text-center">Stok</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Stok -->
+<div class="modal fade" id="modalTambah" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#006633;color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Tambah Stok Bahan Ajar</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Kode Lokasi <span class="text-danger">*</span></label>
+          <input type="text" id="fKodeLokasi" class="form-control" placeholder="Contoh: 0JKT02"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Kode Barang <span class="text-danger">*</span></label>
+          <input type="text" id="fKodeBarang" class="form-control" placeholder="Contoh: EKMA4500"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nama Barang <span class="text-danger">*</span></label>
+          <input type="text" id="fNamaBarang" class="form-control" placeholder="Nama bahan ajar"/>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Jenis Barang</label>
+            <select class="form-select" id="fJenis">
+              <option value="BMP">BMP</option>
+              <option value="Suplemen">Suplemen</option>
+            </select>
+          </div>
+          <div class="col-3">
+            <label class="form-label small fw-semibold">Edisi</label>
+            <input type="number" id="fEdisi" class="form-control" placeholder="1" min="1"/>
+          </div>
+          <div class="col-3">
+            <label class="form-label small fw-semibold">Stok <span class="text-danger">*</span></label>
+            <input type="number" id="fStok" class="form-control" placeholder="0" min="0"/>
+          </div>
+        </div>
+        <div id="errorTambah" class="alert alert-danger mt-3 d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-ut" onclick="tambahStok()"><i class="bi bi-save me-1"></i>Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#006633;color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Detail Bahan Ajar</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script>
+  let dataLokal = [...dataBahanAjar];
+
+  function stokClass(stok) {
+    if (stok >= 300) return 'stok-ok';
+    if (stok >= 100) return 'stok-warn';
+    return 'stok-low';
+  }
+
+  function renderTabel(data) {
+    const tbody = document.getElementById('tabelBody');
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Tidak ada data ditemukan.</td></tr>`;
+      document.getElementById('totalItems').textContent = 0;
+      document.getElementById('totalStok').textContent = 0;
+      return;
+    }
+
+    tbody.innerHTML = data.map((b, i) => `
+      <tr id="row-${i}">
+        <td class="ps-3 text-muted">${i + 1}</td>
+        <td><code>${b.kodeLokasi}</code></td>
+        <td><strong>${b.kodeBarang}</strong></td>
+        <td>${b.namaBarang}</td>
+        <td><span class="badge bg-secondary">${b.jenisBarang}</span></td>
+        <td>Ed. ${b.edisi}</td>
+        <td class="text-center"><span class="stok-badge ${stokClass(b.stok)}">${b.stok}</span></td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-outline-success" onclick="showDetail(${i})" title="Detail"><i class="bi bi-eye"></i></button>
+          <button class="btn btn-sm btn-outline-danger ms-1" onclick="hapusBaris(${i})" title="Hapus"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>`).join('');
+
+    document.getElementById('totalItems').textContent = data.length;
+    document.getElementById('totalStok').textContent = data.reduce((s, b) => s + b.stok, 0).toLocaleString();
+  }
+
+  function filterTabel() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const jenis = document.getElementById('filterJenis').value;
+    const filtered = dataLokal.filter(b =>
+      (b.namaBarang.toLowerCase().includes(q) || b.kodeBarang.toLowerCase().includes(q) || b.kodeLokasi.toLowerCase().includes(q))
+      && (jenis === '' || b.jenisBarang === jenis)
+    );
+    renderTabel(filtered);
+  }
+
+  function showModalTambah() {
+    ['fKodeLokasi','fKodeBarang','fNamaBarang','fEdisi','fStok'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('errorTambah').classList.add('d-none');
+    new bootstrap.Modal(document.getElementById('modalTambah')).show();
+  }
+
+  function tambahStok() {
+    const kodeLokasi = document.getElementById('fKodeLokasi').value.trim();
+    const kodeBarang = document.getElementById('fKodeBarang').value.trim();
+    const namaBarang = document.getElementById('fNamaBarang').value.trim();
+    const jenisBarang = document.getElementById('fJenis').value;
+    const edisi = document.getElementById('fEdisi').value || '1';
+    const stok = parseInt(document.getElementById('fStok').value);
+    const errEl = document.getElementById('errorTambah');
+
+    if (!kodeLokasi || !kodeBarang || !namaBarang || isNaN(stok) || stok < 0) {
+      errEl.className = 'alert alert-danger mt-3';
+      errEl.textContent = 'Harap isi semua field yang wajib diisi (*) dengan benar.';
+      return;
+    }
+
+    const newItem = { kodeLokasi, kodeBarang, namaBarang, jenisBarang, edisi, stok };
+    dataLokal.push(newItem);
+    filterTabel();
+
+    bootstrap.Modal.getInstance(document.getElementById('modalTambah')).hide();
+
+    // Highlight new row
+    setTimeout(() => {
+      const rows = document.querySelectorAll('#tabelBody tr');
+      const lastRow = rows[rows.length - 1];
+      if (lastRow) {
+        lastRow.classList.add('highlight-new');
+        lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 200);
+  }
+
+  function hapusBaris(idx) {
+    if (confirm(`Hapus "${dataLokal[idx].namaBarang}" dari daftar?`)) {
+      dataLokal.splice(idx, 1);
+      filterTabel();
+    }
+  }
+
+  function showDetail(idx) {
+    const b = dataLokal[idx];
+    document.getElementById('detailBody').innerHTML = `
+      <table class="table table-sm table-bordered mb-0">
+        <tr><th class="bg-light" style="width:40%">Kode Lokasi</th><td>${b.kodeLokasi}</td></tr>
+        <tr><th class="bg-light">Kode Barang</th><td>${b.kodeBarang}</td></tr>
+        <tr><th class="bg-light">Nama Barang</th><td>${b.namaBarang}</td></tr>
+        <tr><th class="bg-light">Jenis Barang</th><td>${b.jenisBarang}</td></tr>
+        <tr><th class="bg-light">Edisi</th><td>${b.edisi}</td></tr>
+        <tr><th class="bg-light">Stok</th><td><span class="stok-badge ${stokClass(b.stok)}">${b.stok} unit</span></td></tr>
+      </table>`;
+    new bootstrap.Modal(document.getElementById('modalDetail')).show();
+  }
+
+  // Init
+  renderTabel(dataLokal);
+</script>
+</body>
+</html>
